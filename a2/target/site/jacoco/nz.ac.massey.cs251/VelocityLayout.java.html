@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VelocityLayout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">a2</a> &gt; <a href="index.source.html" class="el_package">nz.ac.massey.cs251</a> &gt; <span class="el_source">VelocityLayout.java</span></div><h1>VelocityLayout.java</h1><pre class="source lang-java linenums">package nz.ac.massey.cs251;
+
+import org.apache.log4j.Layout;
+import org.apache.log4j.spi.LoggingEvent;
+import org.apache.velocity.VelocityContext;
+import org.apache.velocity.app.VelocityEngine;
+
+import java.io.StringWriter;
+import java.util.Date;
+
+public class VelocityLayout extends Layout {
+
+    /* 1. 默认模板，IDEA 不会再提示“类从未使用” */
+<span class="pc" id="L14">    private String pattern = &quot;[$p] $c $d: $m$n&quot;;</span>
+
+    /* 2. 单例引擎，减少重复创建 */
+<span class="fc" id="L17">    private static final VelocityEngine ENGINE = new VelocityEngine();</span>
+    static {
+<span class="fc" id="L19">        ENGINE.init();</span>
+<span class="fc" id="L20">    }</span>
+
+    /* 3. 无参构造：给 log4j.properties 用 */
+<span class="nc" id="L23">    public VelocityLayout() { }</span>
+
+    /* 4. 带参构造：给代码 new 时用，消除“从未使用” */
+<span class="fc" id="L26">    public VelocityLayout(String pattern) {</span>
+<span class="fc" id="L27">        this.pattern = pattern;</span>
+<span class="fc" id="L28">    }</span>
+
+    @Override
+    public String format(LoggingEvent event) {
+<span class="nc" id="L32">        VelocityContext ctx = new VelocityContext();</span>
+<span class="nc" id="L33">        ctx.put(&quot;c&quot;, event.getLoggerName());</span>
+<span class="nc" id="L34">        ctx.put(&quot;d&quot;, new Date(event.getTimeStamp()).toString()); // Date 已导入</span>
+<span class="nc" id="L35">        ctx.put(&quot;m&quot;, event.getRenderedMessage());</span>
+<span class="nc" id="L36">        ctx.put(&quot;p&quot;, event.getLevel().toString());</span>
+<span class="nc" id="L37">        ctx.put(&quot;t&quot;, Thread.currentThread().getName());</span>
+<span class="nc" id="L38">        ctx.put(&quot;n&quot;, System.lineSeparator());</span>
+
+<span class="nc" id="L40">        StringWriter sw = new StringWriter();</span>
+<span class="nc" id="L41">        ENGINE.evaluate(ctx, sw, &quot;log&quot;, pattern);</span>
+<span class="nc" id="L42">        return sw.toString();</span>
+    }
+
+    @Override
+    public boolean ignoresThrowable() {
+<span class="nc" id="L47">        return true;</span>
+    }
+
+    @Override
+<span class="nc" id="L51">    public void activateOptions() { }</span>
+
+    /* 5. 给测试或外部代码用，消除“从未使用” */
+    public void setPattern(String pattern) {
+<span class="nc" id="L55">        this.pattern = pattern;</span>
+<span class="nc" id="L56">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
